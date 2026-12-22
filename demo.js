@@ -2,7 +2,8 @@ module.exports = {
   version: 1,
   dependencies: ["language-javascript"],
   viewport: { width: 1100, height: 740 },
-  async prepare({ open, state }) {
+  async prepare({ open, state, lumine }) {
+    lumine.config.set("web-search.visibleEngines", ["Google", "MDN", "GitHub", "Stack Overflow"]);
     state.editor = await open("schedule.js");
     const row = 19;
     const name = "Intl.DateTimeFormat";
