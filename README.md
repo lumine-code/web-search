@@ -9,6 +9,8 @@ Look up selected text with your preferred search engine.
 - **Search For**: review and edit the selected text before searching, or start with an empty query.
 - **Custom engines**: add documentation sites, issue trackers and other search pages and choose which ones appear in Search With.
 
+![Choose a search engine for the selected JavaScript API.](.github/demo.png)
+
 ## Installation
 
 To install `web-search` search for it in the Install pane of the Lumine settings, or run the command `lumine --install lumine-code/web-search`.

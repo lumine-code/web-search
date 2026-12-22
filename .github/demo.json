@@ -1,0 +1,67 @@
+{
+  "title": "web-search",
+  "description": "Choose a search engine for the selected JavaScript API.",
+  "recordedOn": "2026-12-22",
+  "sourceRevision": "f8c60918484635b0d9baa4bafc882d7603ab90c4",
+  "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+  "mode": "normal",
+  "fontSettings": "default",
+  "scenario": "demo.js",
+  "recipeHash": "836a91c0e389d55c298ae6daa83d9bc085b6788f80a8e19a807d78f3c887bcd6",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "electron": "45.8.2",
+    "chrome": "156.0.8078.159",
+    "devicePixelRatio": 1,
+    "locale": "en-GB",
+    "fontFamily": "Fira Code, Menlo, DejaVu Sans Mono, Consolas, monospace",
+    "fontSize": 14,
+    "themes": ["one-day-syntax", "one-day-ui"]
+  },
+  "viewport": { "width": 1100, "height": 740 },
+  "cornerRadius": 10,
+  "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
+  "sources": {
+    "editor": {
+      "revision": "1e2e8e94823acaf20d461fa0cbf252320d9d5857",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "package": {
+      "revision": "f8c60918484635b0d9baa4bafc882d7603ab90c4",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "web-search": {
+      "revision": "f8c60918484635b0d9baa4bafc882d7603ab90c4",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "language-javascript": {
+      "revision": "fadafb9b7edc4040cf553fe42ac8579291ec274f",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "one-theme": {
+      "revision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtures": [
+    {
+      "file": "schedule.js",
+      "sha256": "8c996bf33c7ea52253e083f7f40f9a51ed41053ed5e888143377ab8068503466"
+    }
+  ],
+  "images": [
+    {
+      "file": "demo.png",
+      "label": "Choose a search engine for the selected JavaScript API.",
+      "width": 1100,
+      "height": 740,
+      "sha256": "6c1f98e25a3ca7b47cd890452bdd31e4f4c888d04c915f3865c63d2eb8de5700"
+    }
+  ]
+}
