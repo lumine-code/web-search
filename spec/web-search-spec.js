@@ -4,6 +4,18 @@ describe("Web Search", () => {
   const send = (name = command, target = editor.element, detail) =>
     lumine.commands.dispatch(target, name, detail);
   const host = () => [...main.hosts][0];
+  const active = () => [...main.hosts].find((item) => item.isVisible()).getModel();
+  const enter = async (value) => {
+    const dialog = active();
+    await dialog.setQuery(value);
+    await dialog.confirm();
+  };
+  const addEngine = async () => {
+    const list = active();
+    await list.setQuery("add search engine");
+    expect(list.getSelectedItem().name).toBe("Add search engine…");
+    await list.confirmSelection();
+  };
   const address = () => new URL(open.calls.mostRecent().args[0]);
 
   beforeEach(async () => {
@@ -155,6 +167,76 @@ describe("Web Search", () => {
     lumine.config.set("web-search.defaultEngine", "Missing");
     await send();
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds a visible engine and resumes the original search without sending it", async () => {
+    lumine.config.set("web-search.visibleEngines", ["Bing"]);
+    await send("web-search:search-with");
+    const list = active();
+    expect(list.getSelectedItemId()).toBe("Bing");
+    await addEngine();
+    await enter("  Python Docs ");
+    editor.setText("changed");
+    await enter("https://docs.python.org/3/search.html?q={query}");
+    expect(active()).toBe(list);
+    expect(list.getQuery()).toBe("");
+    expect(list.getSelectedItemId()).toBe("Python Docs");
+    expect(lumine.config.get("web-search.visibleEngines")).toEqual(["Bing", "Python Docs"]);
+    expect(lumine.config.get("web-search.customEngines")).toEqual([
+      "Python Docs = https://docs.python.org/3/search.html?q={query}",
+    ]);
+    expect(open).not.toHaveBeenCalled();
+    list.confirmSelection();
+    expect(address().hostname).toBe("docs.python.org");
+    expect(address().searchParams.get("q")).toBe("outer document");
+    expect(lumine.config.get("web-search.defaultEngine")).toBe("Google");
+  });
+
+  it("validates names and templates before offering a new default", async () => {
+    await send("web-search:select-default", lumine.workspace.getElement());
+    const list = active();
+    await addEngine();
+    const name = active();
+    for (const invalid of [" ", "goOGLE", "Other,Engine", "A=B"]) {
+      await enter(invalid);
+      expect(active()).toBe(name);
+      expect(name.getStatus().type).toBe("error");
+    }
+    await enter("Docs");
+    const url = active();
+    for (const invalid of [
+      "http://example.org/{query}",
+      "https://{query}.example.org/",
+      "https://example.org/",
+    ]) {
+      await enter(invalid);
+      expect(active()).toBe(url);
+      expect(url.getStatus().type).toBe("error");
+    }
+    expect(lumine.config.get("web-search.customEngines")).toEqual([]);
+    await enter("https://example.org/?tags=a,b&q={query}");
+    expect(active()).toBe(list);
+    expect(list.getSelectedItemId()).toBe("Docs");
+    expect(lumine.config.get("web-search.defaultEngine")).toBe("Google");
+    expect(lumine.config.get("web-search.visibleEngines")).toEqual([]);
+    list.confirmSelection();
+    expect(lumine.config.get("web-search.defaultEngine")).toBe("Docs");
+    expect(open).not.toHaveBeenCalled();
+    await send();
+    expect(address().searchParams.get("tags")).toBe("a,b");
+  });
+
+  it("preserves drafts on back and discards a cancelled addition", async () => {
+    await send("web-search:search-with");
+    await addEngine();
+    await enter("Docs");
+    expect(lumine.workspace.popModal()).toBeTrue();
+    expect(active().getQuery()).toBe("Docs");
+    await enter("New name");
+    [...main.hosts].find((item) => item.isVisible()).cancel();
+    expect(main.hosts.size).toBe(0);
+    expect(lumine.config.get("web-search.customEngines")).toEqual([]);
+    expect(open).not.toHaveBeenCalled();
   });
 
   it("reports a failed launch without including the query in the warning", async () => {

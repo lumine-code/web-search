@@ -7,7 +7,7 @@ Look up selected text with your preferred search engine.
 - **Direct search**: send one selection to your default engine from a document, read-only view or mini editor.
 - **Search With**: choose a different engine for one search from the context menu or a filterable list.
 - **Search For**: review and edit the selected text before searching, or start with an empty query.
-- **Custom engines**: add documentation sites, issue trackers and other search pages and choose which ones appear in Search With.
+- **Custom engines**: add documentation sites, issue trackers and other search pages directly from either picker.
 
 ![Choose a search engine for the selected JavaScript API.](.github/demo.png)
 
@@ -37,7 +37,9 @@ Direct search requires one nonblank selection of at most 2,048 UTF-16 code units
 
 ## Configuration
 
-For example, enter the following in **Custom search engines** to search the Python documentation.
+Open **Search > Search With…** or **Packages > Web Search > Select Default…** and choose **+ Add search engine…**. Enter a unique name such as `Python Docs`, then an HTTPS URL such as `https://docs.python.org/3/search.html?q={query}`. The picker returns with the saved engine highlighted. Confirm it to search or make it the default. Adding the engine alone does neither.
+
+If you restricted **Visible search engines**, the new engine joins the end of that list. You can edit or remove the saved entry in **Custom search engines**. For example, the Python documentation entry looks like this.
 
 ```text
 Python Docs = https://docs.python.org/3/search.html?q={query}

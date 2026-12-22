@@ -23,9 +23,33 @@ module.exports = {
         await command("web-search:search-with", state.editor.getElement());
       },
       ready() {
-        return document
-          .querySelector(".web-search .select-list")
-          ?.textContent.includes("Stack Overflow");
+        const text = document.querySelector(".web-search .select-list")?.textContent;
+        return text?.includes("Add search engine") && text.includes("Stack Overflow");
+      },
+    },
+    {
+      id: "add-engine",
+      file: "demo-add.png",
+      caption: "Add Can I Use to look up browser compatibility.",
+      async run({ lumine, waitFor }) {
+        const active = () =>
+          lumine.workspace
+            .getModalPanels()
+            .find((panel) => panel.isVisible())
+            ?.getItem();
+        const list = active();
+        await list.selectFirst();
+        await list.confirmSelection();
+        await waitFor(() => active() && active() !== list, "engine name");
+        const name = active();
+        await name.setQuery("Can I Use");
+        name.confirm();
+        await waitFor(() => active() && active() !== name, "search URL");
+        await active().setQuery("https://caniuse.com/?search={query}");
+      },
+      ready({ lumine }) {
+        const panel = lumine.workspace.getModalPanels().find((item) => item.isVisible());
+        return panel?.getItem().getQuery().includes("search={query}");
       },
     },
   ],
