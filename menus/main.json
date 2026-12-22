@@ -1,0 +1,41 @@
+{
+  "menu": [
+    {
+      "label": "Search",
+      "submenu": [
+        {
+          "label": "Search the Web",
+          "command": "web-search:search",
+          "group": "extensions",
+          "order": 20
+        },
+        {
+          "label": "Search With…",
+          "command": "web-search:search-with",
+          "group": "extensions",
+          "order": 30
+        },
+        {
+          "label": "Search For…",
+          "command": "web-search:search-for",
+          "group": "extensions",
+          "order": 40
+        }
+      ]
+    },
+    {
+      "label": "Packages",
+      "submenu": [
+        {
+          "label": "Web Search",
+          "submenu": [
+            { "label": "Search", "command": "web-search:search" },
+            { "label": "Search With…", "command": "web-search:search-with" },
+            { "label": "Search For…", "command": "web-search:search-for" },
+            { "label": "Select Default…", "command": "web-search:select-default" }
+          ]
+        }
+      ]
+    }
+  ]
+}
