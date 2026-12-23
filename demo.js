@@ -40,16 +40,14 @@ module.exports = {
         const list = active();
         await list.selectFirst();
         await list.confirmSelection();
-        await waitFor(() => active() && active() !== list, "engine name");
-        const name = active();
-        await name.setQuery("Can I Use");
-        name.confirm();
-        await waitFor(() => active() && active() !== name, "search URL");
-        await active().setQuery("https://caniuse.com/?search={query}");
+        await waitFor(() => active() && active() !== list, "search engine form");
+        const dialog = active();
+        await dialog.setValues({ name: "Can I Use", url: "https://caniuse.com/?search={query}" });
+        dialog.focusField("url");
       },
       ready({ lumine }) {
         const panel = lumine.workspace.getModalPanels().find((item) => item.isVisible());
-        return panel?.getItem().getQuery().includes("search={query}");
+        return panel?.getItem().getValues().url.includes("search={query}");
       },
     },
   ],

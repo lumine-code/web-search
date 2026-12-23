@@ -5,11 +5,6 @@ describe("Web Search", () => {
     lumine.commands.dispatch(target, name, detail);
   const host = () => [...main.hosts][0];
   const active = () => [...main.hosts].find((item) => item.isVisible()).getModel();
-  const enter = async (value) => {
-    const dialog = active();
-    await dialog.setQuery(value);
-    await dialog.confirm();
-  };
   const addEngine = async () => {
     const list = active();
     await list.setQuery("add search engine");
@@ -175,9 +170,13 @@ describe("Web Search", () => {
     const list = active();
     expect(list.getSelectedItemId()).toBe("Bing");
     await addEngine();
-    await enter("  Python Docs ");
+    const form = active();
+    await form.setValues({
+      name: "  Python Docs ",
+      url: "https://docs.python.org/3/search.html?q={query}",
+    });
     editor.setText("changed");
-    await enter("https://docs.python.org/3/search.html?q={query}");
+    await form.confirm();
     expect(active()).toBe(list);
     expect(list.getQuery()).toBe("");
     expect(list.getSelectedItemId()).toBe("Python Docs");
@@ -196,25 +195,35 @@ describe("Web Search", () => {
     await send("web-search:select-default", lumine.workspace.getElement());
     const list = active();
     await addEngine();
-    const name = active();
+    const form = active();
+    const name = form.getFieldEditor("name");
+    const url = form.getFieldEditor("url");
+    const errors = () => form.getElement().querySelectorAll('[role="alert"]');
     for (const invalid of [" ", "goOGLE", "Other,Engine", "A=B"]) {
-      await enter(invalid);
-      expect(active()).toBe(name);
-      expect(name.getStatus().type).toBe("error");
+      name.setText(invalid);
+      form.focusField("url");
+      form.confirm();
+      await form.update();
+      expect(active()).toBe(form);
+      expect(errors().length).toBe(2);
+      expect(name.getElement().hasFocus()).toBeTrue();
     }
-    await enter("Docs");
-    const url = active();
+    name.setText("Docs");
     for (const invalid of [
       "http://example.org/{query}",
       "https://{query}.example.org/",
       "https://example.org/",
     ]) {
-      await enter(invalid);
-      expect(active()).toBe(url);
-      expect(url.getStatus().type).toBe("error");
+      url.setText(invalid);
+      form.confirm();
+      await form.update();
+      expect(url.getElement().hasFocus()).toBeTrue();
+      expect(name.getText()).toBe("Docs");
+      expect(errors().length).toBe(1);
     }
     expect(lumine.config.get("web-search.customEngines")).toEqual([]);
-    await enter("https://example.org/?tags=a,b&q={query}");
+    url.setText("https://example.org/?tags=a,b&q={query}");
+    await lumine.commands.dispatch(url.getElement(), "core:confirm");
     expect(active()).toBe(list);
     expect(list.getSelectedItemId()).toBe("Docs");
     expect(lumine.config.get("web-search.defaultEngine")).toBe("Google");
@@ -226,13 +235,16 @@ describe("Web Search", () => {
     expect(address().searchParams.get("tags")).toBe("a,b");
   });
 
-  it("preserves drafts on back and discards a cancelled addition", async () => {
+  it("returns directly to the filtered picker on back and discards a cancelled addition", async () => {
     await send("web-search:search-with");
+    const list = active();
     await addEngine();
-    await enter("Docs");
+    await active().setValues({ name: "Docs", url: "https://example.org/{query}" });
     expect(lumine.workspace.popModal()).toBeTrue();
-    expect(active().getQuery()).toBe("Docs");
-    await enter("New name");
+    expect(active()).toBe(list);
+    expect(list.getQuery()).toBe("add search engine");
+    await list.confirmSelection();
+    expect(active().getValues()).toEqual({ name: "", url: "" });
     [...main.hosts].find((item) => item.isVisible()).cancel();
     expect(main.hosts.size).toBe(0);
     expect(lumine.config.get("web-search.customEngines")).toEqual([]);

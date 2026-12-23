@@ -39,7 +39,7 @@ Direct search requires one nonblank selection of at most 2,048 UTF-16 code units
 
 ## Configuration
 
-Open **Search > Search With…** or **Packages > Web Search > Select Default…** and choose **+ Add search engine…**. Enter a unique name such as `Python Docs`, then an HTTPS URL such as `https://docs.python.org/3/search.html?q={query}`. The picker returns with the saved engine highlighted. Confirm it to search or make it the default. Adding the engine alone does neither.
+Open **Search > Search With…** or **Packages > Web Search > Select Default…** and choose **+ Add search engine…**. Enter a unique name such as `Python Docs` and an HTTPS URL such as `https://docs.python.org/3/search.html?q={query}` in the same form. Confirm from either field to save. The picker returns with the new engine highlighted. Confirm again to search or make it the default.
 
 If you restricted **Visible search engines**, the new engine joins the end of that list. You can edit or remove the saved entry in **Custom search engines**. For example, the Python documentation entry looks like this.
 
