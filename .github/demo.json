@@ -1,13 +1,13 @@
 {
   "title": "web-search",
   "description": "Choose a search engine for the selected JavaScript API.",
-  "recordedOn": "2026-12-22",
-  "sourceRevision": "12907720ee946c2b995d1e6fae329dff9ddeed39",
+  "recordedOn": "2026-12-23",
+  "sourceRevision": "c5dcc45a4752c615ebfd6222c293a0a034771a81",
   "themeSourceRevision": "a642648e45c2d2e17f91334854a9def9c591bb79",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "d29f8b109a80eaff86ca51b53fc998db499a23a3f0bb4c9ad55e622ac11f63b6",
+  "recipeHash": "2a25640cbc9d58be7f3832d9749470c57d62d887bdf8013368a8a00b073ba48f",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -24,17 +24,17 @@
   "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
   "sources": {
     "editor": {
-      "revision": "9dcef5ab4002bd9482ea3d692ed63fa9117057b7",
+      "revision": "44bed2c122f3ad790cbd3dcf423f775ac090266f",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "package": {
-      "revision": "12907720ee946c2b995d1e6fae329dff9ddeed39",
+      "revision": "c5dcc45a4752c615ebfd6222c293a0a034771a81",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "web-search": {
-      "revision": "12907720ee946c2b995d1e6fae329dff9ddeed39",
+      "revision": "c5dcc45a4752c615ebfd6222c293a0a034771a81",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -68,7 +68,7 @@
       "label": "Add Can I Use to look up browser compatibility.",
       "width": 1100,
       "height": 740,
-      "sha256": "17c5379ae2d12751cef6a8cc8ee112969771777cf36d7bd42723021f266c3858"
+      "sha256": "039813fb1294535328686a9f57709b6a9fae4a82de2a05eebeacf2a1e8b9af59"
     }
   ]
 }
