@@ -2,12 +2,12 @@
   "title": "web-search",
   "description": "Choose a search engine for the selected JavaScript API.",
   "recordedOn": "2026-12-22",
-  "sourceRevision": "f8c60918484635b0d9baa4bafc882d7603ab90c4",
-  "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+  "sourceRevision": "12907720ee946c2b995d1e6fae329dff9ddeed39",
+  "themeSourceRevision": "a642648e45c2d2e17f91334854a9def9c591bb79",
   "mode": "normal",
   "fontSettings": "default",
   "scenario": "demo.js",
-  "recipeHash": "836a91c0e389d55c298ae6daa83d9bc085b6788f80a8e19a807d78f3c887bcd6",
+  "recipeHash": "d29f8b109a80eaff86ca51b53fc998db499a23a3f0bb4c9ad55e622ac11f63b6",
   "environment": {
     "platform": "win32",
     "arch": "x64",
@@ -24,27 +24,27 @@
   "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
   "sources": {
     "editor": {
-      "revision": "1e2e8e94823acaf20d461fa0cbf252320d9d5857",
+      "revision": "9dcef5ab4002bd9482ea3d692ed63fa9117057b7",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "package": {
-      "revision": "f8c60918484635b0d9baa4bafc882d7603ab90c4",
+      "revision": "12907720ee946c2b995d1e6fae329dff9ddeed39",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "web-search": {
-      "revision": "f8c60918484635b0d9baa4bafc882d7603ab90c4",
+      "revision": "12907720ee946c2b995d1e6fae329dff9ddeed39",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "language-javascript": {
-      "revision": "fadafb9b7edc4040cf553fe42ac8579291ec274f",
+      "revision": "4ae8fd831b0e6684bb62f2a90ffadb9cb93bbeb2",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "one-theme": {
-      "revision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+      "revision": "a642648e45c2d2e17f91334854a9def9c591bb79",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
@@ -61,7 +61,14 @@
       "label": "Choose a search engine for the selected JavaScript API.",
       "width": 1100,
       "height": 740,
-      "sha256": "6c1f98e25a3ca7b47cd890452bdd31e4f4c888d04c915f3865c63d2eb8de5700"
+      "sha256": "9e2fa5dabc92394bf1ce0564a7f306bba3278afff0f9fb274f10229283d46223"
+    },
+    {
+      "file": "demo-add.png",
+      "label": "Add Can I Use to look up browser compatibility.",
+      "width": 1100,
+      "height": 740,
+      "sha256": "17c5379ae2d12751cef6a8cc8ee112969771777cf36d7bd42723021f266c3858"
     }
   ]
 }

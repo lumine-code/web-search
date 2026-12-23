@@ -11,6 +11,8 @@ Look up selected text with your preferred search engine.
 
 ![Choose a search engine for the selected JavaScript API.](.github/demo.png)
 
+![Add Can I Use to look up browser compatibility.](.github/demo-add.png)
+
 ## Installation
 
 To install `web-search` search for it in the Install pane of the Lumine settings, or run the command `lumine --install lumine-code/web-search`.
