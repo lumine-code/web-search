@@ -251,6 +251,29 @@ describe("Web Search", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it("edits a custom engine and keeps its default and visibility without a search", async () => {
+    const workspace = lumine.workspace.getElement();
+    expect(lumine.commands.canDispatch(workspace, "web-search:edit-engine")).toBeFalse();
+    lumine.config.set("web-search.customEngines", ["Old = https://example.org/?q={query}"]);
+    lumine.config.set("web-search.visibleEngines", ["Old", "Bing"]);
+    lumine.config.set("web-search.defaultEngine", "old");
+    await send("web-search:edit-engine", workspace);
+    await active().confirmSelection();
+    const form = active();
+    expect(form.getValues().name).toBe("Old");
+    form.getFieldEditor("name").setText("Google");
+    form.confirm();
+    expect(active()).toBe(form);
+    await form.setValues({ name: "New", url: "https://example.org/find?q={query}" });
+    form.confirm();
+    expect(lumine.config.get("web-search.defaultEngine")).toBe("New");
+    expect(lumine.config.get("web-search.visibleEngines")).toEqual(["New", "Bing"]);
+    expect(lumine.config.get("web-search.customEngines")).toEqual([
+      "New = https://example.org/find?q={query}",
+    ]);
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it("reports a failed launch without including the query in the warning", async () => {
     const warn = spyOn(lumine.notifications, "addWarning");
     open.and.rejectWith(new Error("outer document"));

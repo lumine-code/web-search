@@ -27,6 +27,7 @@ Commands available in `lumine-text-editor`:
 
 Commands available in `lumine-workspace`:
 
+- `web-search:edit-engine`: edit a custom engine and keep its place in the list,
 - `web-search:select-default`: choose the default engine for future searches.
 
 ## Usage
@@ -41,7 +42,7 @@ Direct search requires one nonblank selection of at most 2,048 UTF-16 code units
 
 Open **Search > Search With…** or **Packages > Web Search > Select Default…** and choose **+ Add search engine…**. Enter a unique name such as `Python Docs` and an HTTPS URL such as `https://docs.python.org/3/search.html?q={query}` in the same form. Confirm from either field to save. The picker returns with the new engine highlighted. Confirm again to search or make it the default.
 
-If you restricted **Visible search engines**, the new engine joins the end of that list. You can edit or remove the saved entry in **Custom search engines**. For example, the Python documentation entry looks like this.
+If you restricted **Visible search engines**, the new engine joins the end of that list. Choose **Edit Search Engine…** to rename a custom engine or change its URL. Remove entries in **Custom search engines**. For example, the Python documentation entry looks like this.
 
 ```text
 Python Docs = https://docs.python.org/3/search.html?q={query}
