@@ -283,10 +283,9 @@ describe("Web Search", () => {
       throw new Error("outer document");
     });
     await send();
-    assert.deepEqual(
-      warn.mock.calls.map((call) => call.arguments),
-      [["Unable to open the web search in your browser."]],
-    );
+    assert.deepEqual(globalThis.callArgs(warn), [
+      ["Unable to open the web search in your browser."],
+    ]);
   });
 
   it("releases the picker and command registrations on unload", async () => {
