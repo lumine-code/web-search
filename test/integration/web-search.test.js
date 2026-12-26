@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Web Search", () => {
   let editor, main, open, mini;
   const command = "web-search:search";
@@ -8,19 +10,14 @@ describe("Web Search", () => {
   const addEngine = async () => {
     const list = active();
     await list.setQuery("add search engine");
-    expect(list.getSelectedItem().name).toBe("Add search engine…");
+    assert.equal(list.getSelectedItem().name, "Add search engine…");
     await list.confirmSelection();
   };
-  const address = () => new URL(open.calls.mostRecent().args[0]);
+  const address = () => new URL(open.mock.calls.at(-1).arguments[0]);
 
-  beforeEach(async () => {
-    jasmine.useRealClock();
-    jasmine.attachToDOM(lumine.workspace.getElement());
-    open = jasmine.isSpy(lumine.shell.openExternal)
-      ? lumine.shell.openExternal
-      : spyOn(lumine.shell, "openExternal");
-    open.calls.reset();
-    open.and.resolveTo();
+  beforeEach(async (testContext) => {
+    globalThis.attachToDOM(lumine.workspace.getElement());
+    open = testContext.mock.method(lumine.shell, "openExternal", async () => {});
     editor = await lumine.workspace.open();
     editor.setText("outer document");
     editor.selectAll();
@@ -41,10 +38,10 @@ describe("Web Search", () => {
     editor.selectAll();
     editor.setReadOnly(true);
     await send();
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(address().origin).toBe("https://www.google.com");
-    expect([...address().searchParams]).toEqual([["q", text]]);
-    expect(editor.getSelectedText()).toBe(text);
+    assert.equal(open.mock.callCount(), 1);
+    assert.equal(address().origin, "https://www.google.com");
+    assert.deepEqual([...address().searchParams], [["q", text]]);
+    assert.equal(editor.getSelectedText(), text);
   });
 
   it("never searches the outer editor from an empty or masked nested mini editor", async () => {
@@ -53,25 +50,25 @@ describe("Web Search", () => {
     const target = mini.element.getInputElement();
     mini.setText("inner query");
     mini.setCursorBufferPosition([0, 0]);
-    expect(lumine.commands.canDispatch(target, command)).toBeFalse();
+    assert.equal(lumine.commands.canDispatch(target, command), false);
     await send(command, target);
     mini.selectAll();
     mini.element.style.webkitTextSecurity = "disc";
     await send(command, target);
     await send("web-search:search-for", target);
-    expect(main.hosts.size).toBe(0);
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(main.hosts.size, 0);
+    assert.equal(open.mock.callCount(), 0);
     mini.element.style.webkitTextSecurity = "none";
     await send(command, target);
-    expect(open).toHaveBeenCalledTimes(1);
-    expect(address().searchParams.get("q")).toBe("inner query");
+    assert.equal(open.mock.callCount(), 1);
+    assert.equal(address().searchParams.get("q"), "inner query");
   });
 
   it("rejects empty, blank, oversized and multiple selections without a fallback", async () => {
     for (const text of ["", "  \t\n ", "a".repeat(2049)]) {
       editor.setText(text);
       editor.selectAll();
-      expect(lumine.commands.canDispatch(editor.element, command)).toBeFalse();
+      assert.equal(lumine.commands.canDispatch(editor.element, command), false);
       await send();
     }
     editor.setSelectedBufferRanges([
@@ -85,8 +82,8 @@ describe("Web Search", () => {
       ],
     ]);
     await send();
-    expect(lumine.commands.canDispatch(editor.element, "web-search:search-with")).toBeFalse();
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(lumine.commands.canDispatch(editor.element, "web-search:search-with"), false);
+    assert.equal(open.mock.callCount(), 0);
   });
 
   it("uses the chosen engine and the selection captured before opening the picker", async () => {
@@ -95,10 +92,10 @@ describe("Web Search", () => {
     editor.setText("changed");
     await list.selectItemById("DuckDuckGo");
     list.confirmSelection();
-    expect(address().hostname).toBe("duckduckgo.com");
-    expect(address().searchParams.get("q")).toBe("outer document");
-    expect(lumine.config.get("web-search.defaultEngine")).toBe("Google");
-    expect(main.hosts.size).toBe(0);
+    assert.equal(address().hostname, "duckduckgo.com");
+    assert.equal(address().searchParams.get("q"), "outer document");
+    assert.equal(lumine.config.get("web-search.defaultEngine"), "Google");
+    assert.equal(main.hosts.size, 0);
   });
 
   it("selects a persistent default from the workspace without opening the browser", async () => {
@@ -106,27 +103,27 @@ describe("Web Search", () => {
     const list = host().getModel();
     await list.selectItemById("MDN");
     list.confirmSelection();
-    expect(open).not.toHaveBeenCalled();
-    expect(lumine.config.get("web-search.defaultEngine")).toBe("MDN");
+    assert.equal(open.mock.callCount(), 0);
+    assert.equal(lumine.config.get("web-search.defaultEngine"), "MDN");
     await send();
-    expect(address().hostname).toBe("developer.mozilla.org");
+    assert.equal(address().hostname, "developer.mozilla.org");
   });
 
   it("previews the query, waits for confirmation and accepts an empty starting selection", async () => {
     await send("web-search:search-for");
     const dialog = host().getModel();
-    expect(dialog.getQuery()).toBe("outer document");
+    assert.equal(dialog.getQuery(), "outer document");
     dialog.setQuery("   ");
     dialog.confirm();
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(open.mock.callCount(), 0);
     dialog.setQuery("  edited query  ");
     dialog.confirm();
-    expect(address().searchParams.get("q")).toBe("edited query");
+    assert.equal(address().searchParams.get("q"), "edited query");
     editor.setCursorBufferPosition([0, 1]);
     await send("web-search:search-for");
-    expect(host().getModel().getQuery()).toBe("");
+    assert.equal(host().getModel().getQuery(), "");
     host().cancel();
-    expect(open).toHaveBeenCalledTimes(1);
+    assert.equal(open.mock.callCount(), 1);
   });
 
   it("refreshes the ordered submenu and preserves custom URL parameters", async () => {
@@ -136,12 +133,18 @@ describe("Web Search", () => {
     lumine.config.set("web-search.visibleEngines", ["Docs", "Bing", "docs", "Unknown"]);
     const menu = lumine.contextMenu.templateForEvent({ target: editor.element });
     const rows = menu.find((row) => row.label === "Search With").submenu;
-    expect(rows.map((row) => row.label)).toEqual(["Docs", "Bing"]);
-    expect(menu.some((row) => row.label === "Search with Google")).toBeTrue();
+    assert.deepEqual(
+      rows.map((row) => row.label),
+      ["Docs", "Bing"],
+    );
+    assert.equal(
+      menu.some((row) => row.label === "Search with Google"),
+      true,
+    );
     await send(rows[0].command, editor.element, rows[0].commandDetail);
-    expect(address().hostname).toBe("example.org");
-    expect(address().searchParams.get("lang")).toBe("en");
-    expect(address().searchParams.get("q")).toBe("site:docs outer document");
+    assert.equal(address().hostname, "example.org");
+    assert.equal(address().searchParams.get("lang"), "en");
+    assert.equal(address().searchParams.get("q"), "site:docs outer document");
   });
 
   it("rejects invalid destinations, ambiguous templates and built-in overrides", async () => {
@@ -156,19 +159,19 @@ describe("Web Search", () => {
     for (const engine of ["Local", "Host", "Credentials", "Twice", "Missing", "Unknown"]) {
       await send(command, editor.element, { engine });
     }
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(open.mock.callCount(), 0);
     await send();
-    expect(address().hostname).toBe("www.google.com");
+    assert.equal(address().hostname, "www.google.com");
     lumine.config.set("web-search.defaultEngine", "Missing");
     await send();
-    expect(open).toHaveBeenCalledTimes(1);
+    assert.equal(open.mock.callCount(), 1);
   });
 
   it("adds a visible engine and resumes the original search without sending it", async () => {
     lumine.config.set("web-search.visibleEngines", ["Bing"]);
     await send("web-search:search-with");
     const list = active();
-    expect(list.getSelectedItemId()).toBe("Bing");
+    assert.equal(list.getSelectedItemId(), "Bing");
     await addEngine();
     const form = active();
     await form.setValues({
@@ -177,18 +180,18 @@ describe("Web Search", () => {
     });
     editor.setText("changed");
     await form.confirm();
-    expect(active()).toBe(list);
-    expect(list.getQuery()).toBe("");
-    expect(list.getSelectedItemId()).toBe("Python Docs");
-    expect(lumine.config.get("web-search.visibleEngines")).toEqual(["Bing", "Python Docs"]);
-    expect(lumine.config.get("web-search.customEngines")).toEqual([
+    assert.equal(active(), list);
+    assert.equal(list.getQuery(), "");
+    assert.equal(list.getSelectedItemId(), "Python Docs");
+    assert.deepEqual(lumine.config.get("web-search.visibleEngines"), ["Bing", "Python Docs"]);
+    assert.deepEqual(lumine.config.get("web-search.customEngines"), [
       "Python Docs = https://docs.python.org/3/search.html?q={query}",
     ]);
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(open.mock.callCount(), 0);
     list.confirmSelection();
-    expect(address().hostname).toBe("docs.python.org");
-    expect(address().searchParams.get("q")).toBe("outer document");
-    expect(lumine.config.get("web-search.defaultEngine")).toBe("Google");
+    assert.equal(address().hostname, "docs.python.org");
+    assert.equal(address().searchParams.get("q"), "outer document");
+    assert.equal(lumine.config.get("web-search.defaultEngine"), "Google");
   });
 
   it("validates names and templates before offering a new default", async () => {
@@ -204,9 +207,9 @@ describe("Web Search", () => {
       form.focusField("url");
       form.confirm();
       await form.update();
-      expect(active()).toBe(form);
-      expect(errors().length).toBe(2);
-      expect(name.getElement().hasFocus()).toBeTrue();
+      assert.equal(active(), form);
+      assert.equal(errors().length, 2);
+      assert.equal(name.getElement().hasFocus(), true);
     }
     name.setText("Docs");
     for (const invalid of [
@@ -217,22 +220,22 @@ describe("Web Search", () => {
       url.setText(invalid);
       form.confirm();
       await form.update();
-      expect(url.getElement().hasFocus()).toBeTrue();
-      expect(name.getText()).toBe("Docs");
-      expect(errors().length).toBe(1);
+      assert.equal(url.getElement().hasFocus(), true);
+      assert.equal(name.getText(), "Docs");
+      assert.equal(errors().length, 1);
     }
-    expect(lumine.config.get("web-search.customEngines")).toEqual([]);
+    assert.deepEqual(lumine.config.get("web-search.customEngines"), []);
     url.setText("https://example.org/?tags=a,b&q={query}");
     await lumine.commands.dispatch(url.getElement(), "core:confirm");
-    expect(active()).toBe(list);
-    expect(list.getSelectedItemId()).toBe("Docs");
-    expect(lumine.config.get("web-search.defaultEngine")).toBe("Google");
-    expect(lumine.config.get("web-search.visibleEngines")).toEqual([]);
+    assert.equal(active(), list);
+    assert.equal(list.getSelectedItemId(), "Docs");
+    assert.equal(lumine.config.get("web-search.defaultEngine"), "Google");
+    assert.deepEqual(lumine.config.get("web-search.visibleEngines"), []);
     list.confirmSelection();
-    expect(lumine.config.get("web-search.defaultEngine")).toBe("Docs");
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(lumine.config.get("web-search.defaultEngine"), "Docs");
+    assert.equal(open.mock.callCount(), 0);
     await send();
-    expect(address().searchParams.get("tags")).toBe("a,b");
+    assert.equal(address().searchParams.get("tags"), "a,b");
   });
 
   it("returns directly to the filtered picker on back and discards a cancelled addition", async () => {
@@ -240,53 +243,58 @@ describe("Web Search", () => {
     const list = active();
     await addEngine();
     await active().setValues({ name: "Docs", url: "https://example.org/{query}" });
-    expect(lumine.workspace.popModal()).toBeTrue();
-    expect(active()).toBe(list);
-    expect(list.getQuery()).toBe("add search engine");
+    assert.equal(lumine.workspace.popModal(), true);
+    assert.equal(active(), list);
+    assert.equal(list.getQuery(), "add search engine");
     await list.confirmSelection();
-    expect(active().getValues()).toEqual({ name: "", url: "" });
+    assert.deepEqual(active().getValues(), { name: "", url: "" });
     [...main.hosts].find((item) => item.isVisible()).cancel();
-    expect(main.hosts.size).toBe(0);
-    expect(lumine.config.get("web-search.customEngines")).toEqual([]);
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(main.hosts.size, 0);
+    assert.deepEqual(lumine.config.get("web-search.customEngines"), []);
+    assert.equal(open.mock.callCount(), 0);
   });
 
   it("edits a custom engine and keeps its default and visibility without a search", async () => {
     const workspace = lumine.workspace.getElement();
-    expect(lumine.commands.canDispatch(workspace, "web-search:edit-engine")).toBeFalse();
+    assert.equal(lumine.commands.canDispatch(workspace, "web-search:edit-engine"), false);
     lumine.config.set("web-search.customEngines", ["Old = https://example.org/?q={query}"]);
     lumine.config.set("web-search.visibleEngines", ["Old", "Bing"]);
     lumine.config.set("web-search.defaultEngine", "old");
     await send("web-search:edit-engine", workspace);
     await active().confirmSelection();
     const form = active();
-    expect(form.getValues().name).toBe("Old");
+    assert.equal(form.getValues().name, "Old");
     form.getFieldEditor("name").setText("Google");
     form.confirm();
-    expect(active()).toBe(form);
+    assert.equal(active(), form);
     await form.setValues({ name: "New", url: "https://example.org/find?q={query}" });
     form.confirm();
-    expect(lumine.config.get("web-search.defaultEngine")).toBe("New");
-    expect(lumine.config.get("web-search.visibleEngines")).toEqual(["New", "Bing"]);
-    expect(lumine.config.get("web-search.customEngines")).toEqual([
+    assert.equal(lumine.config.get("web-search.defaultEngine"), "New");
+    assert.deepEqual(lumine.config.get("web-search.visibleEngines"), ["New", "Bing"]);
+    assert.deepEqual(lumine.config.get("web-search.customEngines"), [
       "New = https://example.org/find?q={query}",
     ]);
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(open.mock.callCount(), 0);
   });
 
-  it("reports a failed launch without including the query in the warning", async () => {
-    const warn = spyOn(lumine.notifications, "addWarning");
-    open.and.rejectWith(new Error("outer document"));
+  it("reports a failed launch without including the query in the warning", async (testContext) => {
+    const warn = testContext.mock.method(lumine.notifications, "addWarning", () => {});
+    open.mock.mockImplementation(async () => {
+      throw new Error("outer document");
+    });
     await send();
-    expect(warn).toHaveBeenCalledOnceWith("Unable to open the web search in your browser.");
+    assert.deepEqual(
+      warn.mock.calls.map((call) => call.arguments),
+      [["Unable to open the web search in your browser."]],
+    );
   });
 
   it("releases the picker and command registrations on unload", async () => {
     await send("web-search:search-with");
     const picker = host();
     await lumine.packages.unloadPackage("web-search");
-    expect(picker.isVisible()).toBeFalse();
-    expect(lumine.commands.canDispatch(editor.element, command)).toBeFalse();
-    expect(open).not.toHaveBeenCalled();
+    assert.equal(picker.isVisible(), false);
+    assert.equal(lumine.commands.canDispatch(editor.element, command), false);
+    assert.equal(open.mock.callCount(), 0);
   });
 });
